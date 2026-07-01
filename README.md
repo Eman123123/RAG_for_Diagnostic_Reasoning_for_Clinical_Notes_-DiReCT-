@@ -1,179 +1,214 @@
-**Clinical RAG System – DiReCT (MIMIC-IV-Ext Direct)**
+# 🏥 Clinical RAG System – DiReCT (MIMIC-IV-Ext Direct)
 
-A complete Retrieval-Augmented Generation platform for clinical question answering.
+A complete **Retrieval-Augmented Generation (RAG)** platform for **clinical question answering** using the **MIMIC-IV-Ext Direct** dataset.
 
-****Overview**
-DiReCT — Clinical RAG System is a full-pipeline Retrieval-Augmented Generation (RAG) framework designed to work with the MIMIC-IV-Ext Direct dataset.
-It retrieves clinically relevant evidence from patient records using sentence-transformer embeddings + FAISS, then generates grounded answers using a Flan-T5 transformer model.
+---
 
-The system includes:
+# 📋 Overview
 
-Document ingestion (JSON/TXT/CSV auto-parsing + chunking)
-FAISS-based dense retrieval
-Transformer-based answer generation (Flan-T5 Large)
-Complete evaluation suite
-Precision / Recall
-BLEU
-ROUGE-L
-Semantic coherence
-Interactive Streamlit app
-Colab-friendly scripts for embedding, indexing, generation & evaluation
+**DiReCT — Clinical RAG System** is a full-pipeline **Retrieval-Augmented Generation (RAG)** framework designed to work with the **MIMIC-IV-Ext Direct** dataset. It retrieves clinically relevant evidence from patient records using **Sentence-Transformer embeddings** with **FAISS**, then generates grounded responses using the **Flan-T5 Large** transformer model.
 
-**Project Structure**
-├── direct_app.py                 # Streamlit Frontend (Interactive RAG UI)
-├── main_colab_setup.ipynb        # Colab pipeline (embedding, indexing, evaluation)
-├── documents.pkl                 # Saved chunked documents
-├── faiss_index.index             # FAISS index of embeddings
-├── data/
-│   ├── mimic-iv-ext-direct-1.0.0.zip
-│   └── samples_extracted/        # Extracted JSON/TXT files
-├── README.md                     # Project documentation (this file)
+The system provides an end-to-end pipeline including:
 
-**Features**
-✓ End-to-End RAG Pipeline
-Automatic loading, cleaning, chunking, and embedding of clinical notes
-Fast FAISS inner-product retrieval
-Grounded generation using Flan-T5 Large
+- 📄 Automatic document ingestion (JSON/TXT/CSV parsing and chunking)
+- 🔍 FAISS-based dense retrieval
+- 🤖 Transformer-based answer generation (Flan-T5 Large)
+- 📊 Comprehensive evaluation metrics
+- 🖥️ Interactive Streamlit web application
+- ☁️ Google Colab-compatible embedding, indexing, generation, and evaluation scripts
 
-✓ Evaluation Suite
-For every generated answer:
-Precision & Recall (retrieval quality)
-BLEU score
-ROUGE-L score
-Embedding-based coherence metric
+---
 
-✓ Streamlit Frontend
-Clean UI to submit clinical questions
-Displays retrieved evidence
-Shows grounded LLM answers
-Works with ngrok for public sharing via Colab
+# 🎯 Key Features
 
-✓ Colab-Friendly
-Automatic dependency installation
-Automatic Google Drive mounting
-Automatic extraction of .rar and .zip clinical datasets
-No manual steps required except uploading your dataset
+| Feature | Description |
+| --- | --- |
+| 📄 **Automatic Document Processing** | Parses JSON, TXT, and CSV clinical records with automatic chunking |
+| 🔍 **Dense Retrieval** | FAISS-powered semantic search using Sentence-Transformer embeddings |
+| 🤖 **Grounded Answer Generation** | Generates evidence-based clinical responses using Flan-T5 Large |
+| 📊 **Evaluation Suite** | Precision, Recall, BLEU, ROUGE-L, and Semantic Coherence metrics |
+| 🖥️ **Interactive Streamlit UI** | User-friendly interface for clinical question answering |
+| ☁️ **Google Colab Support** | Fully automated setup, extraction, indexing, and evaluation pipeline |
+| ⚡ **Fast Similarity Search** | Optimized FAISS IndexFlatIP for cosine similarity retrieval |
+| 📚 **Evidence Display** | Shows retrieved clinical documents alongside generated answers |
 
-**Requirements**
-Core Libraries
-pip install sentence-transformers faiss-cpu transformers accelerate datasets
-pip install streamlit pyngrok rouge-score tqdm nltk
+---
 
-If using Google Colab
-sudo apt-get install unrar
+# 🏗️ Project Structure
 
-**Models Used**
-Embeddings → sentence-transformers/all-MiniLM-L6-v2
-Generator → google/flan-t5-large
+| File / Folder | Description |
+| --- | --- |
+| `direct_app.py` | Streamlit frontend for interactive clinical RAG |
+| `main_colab_setup.ipynb` | Complete Google Colab pipeline |
+| `documents.pkl` | Serialized chunked document collection |
+| `faiss_index.index` | FAISS vector index |
+| `data/` | Clinical dataset directory |
+| `samples_extracted/` | Extracted JSON, TXT, and CSV files |
+| `README.md` | Project documentation |
 
-**Dataset Setup (MIMIC-IV-Ext Direct)**
-1. Upload the dataset to Google Drive
-Upload the file:
-mimic-iv-ext-direct-1.0.0.zip
-to:
-MyDrive/
-2. Colab Code Automatically:
-mounts Google Drive
-extracts the ZIP
-locates samples.rar
-extracts samples_extracted/
-recursively scans JSON/TXT/CSV to build documents
-chunks, embeds, and indexes everything
-No manual extraction required.
+---
 
-**How the System Works**
-1️.Preprocessing & Document Chunking
-All JSON/TXT/CSV files from samples_extracted/ are scanned
-JSON is auto-parsed and flattened
-Text is chunked into ~800-word segments
-Each chunk receives a UUID and metadata
-Purpose: Normalize the dataset for embedding + retrieval.
+# 🏗️ System Architecture
 
-2️.Embedding & FAISS Index
-Uses all-MiniLM-L6-v2 (384-dim embeddings)
-All embeddings are normalized (L2)
-Stored inside FAISS IndexFlatIP (inner-product for cosine similarity)
-Produces:
-faiss_index.index
-documents.pkl
+## Model Details
 
-3️.Dense Retrieval
-Example:
-retrieve("shortness of breath and fever", k=3)
-Returns the top-k most relevant document fragments.
-Retrieval score = cosine similarity of embeddings.
+| Component | Configuration |
+| --- | --- |
+| **Embedding Model** | `sentence-transformers/all-MiniLM-L6-v2` |
+| **Embedding Dimension** | `384` |
+| **Vector Database** | FAISS IndexFlatIP |
+| **Similarity Metric** | Cosine Similarity (L2 Normalized) |
+| **Generator Model** | `google/flan-t5-large` |
+| **Maximum Output Tokens** | `256` |
+| **Prompt Type** | Retrieval-Augmented Prompting |
+| **Inference Mode** | Deterministic (No Sampling) |
 
-4️.Prompt Construction
-The RAG prompt includes:
-User query
-Truncated (350-token) retrieved chunks
-Strict grounding:
-“Use ONLY the provided context…”
+---
 
-5️.LLM Answer Generation
-The system uses:
-Flan-T5 Large
-Max 256 new tokens
-Deterministic (no sampling)
+## Retrieval Pipeline
 
-6️.Evaluation Metrics
-Retrieval
-Precision
-Recall
-Count of matched keywords
-Generation
-BLEU
-ROUGE-L
-Coherence (semantic similarity between reference & prediction)
-Automatically generated during rag_chat() mode.
+| Stage | Description |
+| --- | --- |
+| **Document Loading** | Automatically scans JSON, TXT, and CSV files |
+| **Data Cleaning** | Parses and flattens structured clinical records |
+| **Chunking** | Splits documents into approximately **800-word** chunks |
+| **Embedding Generation** | Creates dense sentence embeddings |
+| **Vector Indexing** | Stores embeddings in FAISS |
+| **Dense Retrieval** | Returns Top-*k* relevant document chunks |
+| **Prompt Construction** | Combines retrieved evidence with user query |
+| **Answer Generation** | Generates grounded clinical responses using Flan-T5 |
 
-**Running the Streamlit App**
-Local Machine
+---
+
+# 📊 Evaluation Metrics
+
+| Category | Metrics |
+| --- | --- |
+| **Retrieval Evaluation** | Precision, Recall, Keyword Match Count |
+| **Generation Evaluation** | BLEU Score |
+| **Summarization Evaluation** | ROUGE-L |
+| **Semantic Evaluation** | Embedding-based Semantic Coherence |
+
+---
+
+# 📂 Dataset
+
+The project is designed for the **MIMIC-IV-Ext Direct** clinical dataset.
+
+## Dataset Setup
+
+| Step | Description |
+| --- | --- |
+| **1️⃣ Upload Dataset** | Upload `mimic-iv-ext-direct-1.0.0.zip` to Google Drive |
+| **2️⃣ Mount Drive** | Automatically mounted by the Colab notebook |
+| **3️⃣ Dataset Extraction** | ZIP and RAR archives extracted automatically |
+| **4️⃣ Document Parsing** | JSON, TXT, and CSV files recursively scanned |
+| **5️⃣ Index Creation** | Documents chunked, embedded, and indexed in FAISS |
+
+---
+
+# ⚙️ Requirements
+
+## Core Libraries
+
+| Package | Purpose |
+| --- | --- |
+| `sentence-transformers` | Sentence embeddings |
+| `faiss-cpu` | Vector similarity search |
+| `transformers` | Hugging Face transformer models |
+| `accelerate` | Efficient inference |
+| `datasets` | Dataset utilities |
+| `streamlit` | Interactive web application |
+| `pyngrok` | Public Colab deployment |
+| `rouge-score` | ROUGE evaluation |
+| `tqdm` | Progress bars |
+| `nltk` | BLEU score computation |
+
+---
+
+# 🤖 Models Used
+
+| Task | Model |
+| --- | --- |
+| **Embedding Model** | `sentence-transformers/all-MiniLM-L6-v2` |
+| **Generator Model** | `google/flan-t5-large` |
+
+---
+
+# 🔄 System Workflow
+
+| Step | Description |
+| --- | --- |
+| **1️⃣ Document Processing** | Load, clean, parse, and chunk clinical documents |
+| **2️⃣ Embedding Generation** | Generate normalized sentence embeddings |
+| **3️⃣ FAISS Indexing** | Store vectors for efficient retrieval |
+| **4️⃣ Dense Retrieval** | Retrieve Top-*k* clinically relevant chunks |
+| **5️⃣ Prompt Construction** | Combine retrieved evidence with user query |
+| **6️⃣ Answer Generation** | Generate grounded responses using Flan-T5 |
+| **7️⃣ Evaluation** | Compute Precision, Recall, BLEU, ROUGE-L, and Coherence |
+
+---
+
+# 🖥️ Running the Application
+
+## Local Machine
+
+```bash
 streamlit run direct_app.py
-Google Colab (with ngrok)
-Your script already automates:
-ngrok.set_auth_token()
-streamlit run direct_app.py --server.port 6006
-ngrok.connect(6006)
+```
 
-This generates a public URL for the app.
+## Google Colab
 
-**Example Clinical Query**
-Query:
+The notebook automatically:
+
+- Mounts Google Drive
+- Extracts datasets
+- Starts Streamlit
+- Creates an ngrok public URL
+
+---
+
+# 💬 Example Clinical Query
+
+**Query**
+
+```text
 What are the current vitals and chief complaint of the patient?
+```
 
-The app will show:
-Retrieved documents (with cosine scores & file source)
-A grounded final answer
-Evaluation metrics (if run via CLI mode)
+**Output**
 
-**Inline Documentation**
-All major components include:
-✔ Docstrings describing functionality
-✔ Inline comments explaining purpose & logic
-✔ Clear variable names
-✔ Modular architecture for readability
+| Component | Description |
+| --- | --- |
+| 📄 Retrieved Evidence | Most relevant clinical document fragments with similarity scores |
+| 🤖 Generated Answer | Grounded clinical response generated by Flan-T5 |
+| 📊 Evaluation | BLEU, ROUGE-L, Precision, Recall, and Semantic Coherence |
 
-**Components documented include:**
-Dataset loading
-RAR/ZIP extraction
-JSON parsing
-Chunking
-Embedding
-FAISS indexing
-Retrieval
-Prompt construction
-Answer generation
-Streamlit UI hooks
-Evaluation utilities
+---
 
-**Authors**
-Ifrah Rauf
-7th-Semester Computer Science
-GitHub: https://github.com/Ifrah-Rauf09
-LinkedIn: https://www.linkedin.com/in/ifrah-rauf-686633351/
+# 📝 Documentation
 
-Eman Fatima
-7th-Semester Computer Science
-GitHub: https://github.com/Eman123123
-LinkedIn: https://www.linkedin.com/in/eman-fatima-145a86282/
+The project includes comprehensive documentation for every major component.
+
+| Component | Documentation |
+| --- | --- |
+| Dataset Loading | ✔ |
+| ZIP/RAR Extraction | ✔ |
+| JSON Parsing | ✔ |
+| Document Chunking | ✔ |
+| Embedding Generation | ✔ |
+| FAISS Indexing | ✔ |
+| Dense Retrieval | ✔ |
+| Prompt Construction | ✔ |
+| Answer Generation | ✔ |
+| Streamlit UI | ✔ |
+| Evaluation Utilities | ✔ |
+
+---
+
+# 👨‍💻 Authors
+
+| Name | Role | GitHub | LinkedIn |
+| --- | --- | --- | --- |
+| **Ifrah Rauf** | 7th Semester Computer Science | https://github.com/Ifrah-Rauf09 | https://www.linkedin.com/in/ifrah-rauf-686633351/ |
+| **Eman Fatima** | 7th Semester Computer Science | https://github.com/Eman123123 | https://www.linkedin.com/in/eman-fatima-145a86282/ |
